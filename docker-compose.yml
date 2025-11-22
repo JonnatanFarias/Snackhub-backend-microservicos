@@ -1,0 +1,89 @@
+version: "3.9"
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: snackhub-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: snackhubdb
+      MYSQL_USER: snackhub
+      MYSQL_PASSWORD: snackhub
+    ports:
+      - "3307:3306" 
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - snackhub-net
+
+  cliente-service:
+    build: ./cliente-service
+    container_name: cliente-service
+    restart: always
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/snackhubdb?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: snackhub
+      SPRING_DATASOURCE_PASSWORD: snackhub
+    depends_on:
+      - mysql
+    networks:
+      - snackhub-net
+
+  produto-service:
+    build: ./produto-service
+    container_name: produto-service
+    restart: always
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/snackhubdb?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: snackhub
+      SPRING_DATASOURCE_PASSWORD: snackhub
+    depends_on:
+      - mysql
+    networks:
+      - snackhub-net
+
+  pagamento-service:
+    build: ./pagamento-service
+    container_name: pagamento-service
+    restart: always
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/snackhubdb?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: snackhub
+      SPRING_DATASOURCE_PASSWORD: snackhub
+    depends_on:
+      - mysql
+    networks:
+      - snackhub-net
+
+  pedido-service:
+    build: ./pedido-service
+    container_name: pedido-service
+    restart: always
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/snackhubdb?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: snackhub
+      SPRING_DATASOURCE_PASSWORD: snackhub
+
+    depends_on:
+      - mysql
+      - cliente-service
+      - produto-service
+      - pagamento-service
+    networks:
+      - snackhub-net
+
+networks:
+  snackhub-net:
+
+volumes:
+  mysql_data:
